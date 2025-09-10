@@ -1,0 +1,263 @@
+<div class="home-doctor-container">
+
+  <!-- 1. SIDEBAR - MENU LATERAL -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Iggdrasil</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item active">
+          <button
+            class="nav-button"
+            (click)="navegarAMenuPrincipal()">
+            <i class="icon-home"></i>
+            <span>Menú Principal</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarASesiones()">
+            <i class="icon-calendar"></i>
+            <span>Sesiones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarAModulos()">
+            <i class="icon-grid"></i>
+            <span>Módulos</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarANotificaciones()">
+            <i class="icon-bell"></i>
+            <span>Notificaciones</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- 2. CONTENIDO PRINCIPAL -->
+  <div class="main-content">
+
+    <!-- 2.1 HEADER PRINCIPAL -->
+    <header class="main-header">
+      <div class="header-info">
+        <h1>Bienvenido, {{ doctorActual.nombre }} {{ doctorActual.apellido }}</h1>
+        <p class="header-subtitle">{{ doctorActual.especialidad }}</p>
+        <p class="header-date">{{ obtenerDiaSemana() | titlecase }}, {{ obtenerFechaHeader() }}</p>
+      </div>
+
+      <div class="header-actions">
+        <button
+          class="doctor-profile-btn"
+          (click)="abrirPerfilDoctor()">
+          <img [src]="doctorActual.avatar" [alt]="doctorActual.nombre" class="doctor-avatar">
+          <span class="doctor-name">{{ doctorActual.nombre }}</span>
+          <i class="icon-chevron-down"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2.2 TARJETAS DE ESTADÍSTICAS -->
+    <section class="stats-section">
+      <h2 class="section-title">Resumen de la Semana</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card pacientes">
+          <div class="stat-icon">
+            <i class="icon-users"></i>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-number">{{ estadisticasSemana.pacientes }}</h3>
+            <p class="stat-label">Pacientes</p>
+          </div>
+        </div>
+
+        <div class="stat-card retroalimentacion">
+          <div class="stat-icon">
+            <i class="icon-star"></i>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-number">{{ estadisticasSemana.retroalimentacion }}</h3>
+            <p class="stat-label">Retroalimentación</p>
+          </div>
+        </div>
+
+        <div class="stat-card sesiones">
+          <div class="stat-icon">
+            <i class="icon-calendar"></i>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-number">{{ estadisticasSemana.sesiones }}</h3>
+            <p class="stat-label">Sesiones</p>
+          </div>
+        </div>
+
+        <div class="stat-card consultas">
+          <div class="stat-icon">
+            <i class="icon-clipboard"></i>
+          </div>
+          <div class="stat-info">
+            <h3 class="stat-number">{{ estadisticasSemana.consultas }}</h3>
+            <p class="stat-label">Consultas</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.3 AGENDA DEL DÍA -->
+    <section class="agenda-section">
+      <h2 class="section-title">Agenda de Hoy</h2>
+
+      <div class="agenda-container">
+        <div class="agenda-header">
+          <div class="agenda-date">
+            {{ formatearFecha(fechaHoy) | titlecase }}
+          </div>
+        </div>
+
+        <div class="agenda-grid">
+          <div class="time-column">
+            <div class="time-header">Hora</div>
+            <div
+              *ngFor="let hora of horariosDisponibles"
+              class="time-slot">
+              {{ hora }}
+            </div>
+          </div>
+
+          <div class="appointments-column">
+            <div class="appointments-header">Citas</div>
+            <div
+              *ngFor="let hora of horariosDisponibles"
+              class="appointment-slot"
+              [class.has-appointment]="obtenerSesionPorHora(hora)">
+
+              <ng-container *ngIf="obtenerSesionPorHora(hora) as sesion">
+                <div class="appointment-card" [class]="sesion.tipo">
+                  <div class="appointment-patient">
+                    {{ sesion.paciente.nombre }} {{ sesion.paciente.apellido }}
+                  </div>
+                  <div class="appointment-type">
+                    {{ obtenerTipoCita(sesion.tipo) }}
+                  </div>
+                  <div class="appointment-duration">
+                    {{ sesion.duracion }}min
+                  </div>
+                </div>
+              </ng-container>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.4 CALENDARIO -->
+    <section class="calendar-section">
+      <h2 class="section-title">Calendario</h2>
+
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <button class="calendar-nav-btn" (click)="mesAnterior()">
+            <i class="icon-chevron-left"></i>
+          </button>
+
+          <div class="calendar-title">
+            <h3>{{ obtenerNombreMesAnio() }}</h3>
+            <button class="btn-today" (click)="irAHoy()">Hoy</button>
+          </div>
+
+          <button class="calendar-nav-btn" (click)="mesSiguiente()">
+            <i class="icon-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="calendar-grid">
+          <!-- Días de la semana -->
+          <div class="calendar-weekdays">
+            <div
+              *ngFor="let dia of nombresDias"
+              class="weekday-header">
+              {{ dia }}
+            </div>
+          </div>
+
+          <!-- Días del mes -->
+          <div class="calendar-days">
+            <div
+              *ngFor="let dia of diasCalendario"
+              class="calendar-day"
+              [class.today]="dia.esHoy"
+              [class.other-month]="!dia.esMesActual"
+              [class.has-events]="dia.eventos.length > 0"
+              (click)="seleccionarDia(dia)">
+
+              <span class="day-number">{{ dia.fecha.getDate() }}</span>
+
+              <!-- Burbujas de eventos -->
+              <div class="events-indicators" *ngIf="dia.eventos.length > 0">
+                <div
+                  *ngFor="let evento of dia.eventos"
+                  class="event-bubble"
+                  [class]="obtenerClaseEvento(evento.tipo)"
+                  [title]="evento.tipo + ': ' + evento.cantidad">
+                  {{ evento.cantidad }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.5 SESIONES PRÓXIMAS -->
+    <section class="upcoming-sessions-section">
+      <h2 class="section-title">Sesiones Próximas</h2>
+
+      <div class="sessions-list">
+        <div
+          *ngFor="let sesion of sesionesProximas"
+          class="session-card">
+
+          <div class="session-patient">
+            <h4 class="patient-name">
+              {{ sesion.paciente.nombre }} {{ sesion.paciente.apellido }}
+            </h4>
+            <p class="patient-diagnosis">{{ sesion.diagnostico }}</p>
+          </div>
+
+          <div class="session-details">
+            <div class="session-date">
+              <i class="icon-calendar-small"></i>
+              {{ formatearFechaCorta(sesion.fecha) }}
+            </div>
+
+            <div class="session-notes">
+              <i class="icon-note"></i>
+              <span>{{ sesion.notas }}</span>
+            </div>
+          </div>
+
+          <div class="session-actions">
+            <button class="btn-secondary">Ver Detalles</button>
+            <button class="btn-primary">Modificar</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
