@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import {CommonModule, DatePipe, TitleCasePipe} from '@angular/common';
-import {RouterOutlet} from '@angular/router';
+import { Router } from '@angular/router';
+import {NgForOf, NgIf, TitleCasePipe} from '@angular/common';
+
+
 
 
 interface Paciente {
@@ -53,18 +55,19 @@ interface Doctor {
   avatar: string;
 }
 
-
 @Component({
   selector: 'app-home-doctor',
+  templateUrl: 'home-doctor.html',
   standalone: true,
-  templateUrl: './home-doctor.html',
   imports: [
-    CommonModule,
-    TitleCasePipe
+    TitleCasePipe,
+    NgForOf,
+    NgIf
   ],
-  styleUrl: './home-doctor.css'
+  styleUrls: ['./home-doctor.css']
 })
-export class HomeDoctor {
+
+export class HomeDoctor implements OnInit {
 
   // Doctor logueado
   doctorActual: Doctor = {
@@ -85,6 +88,9 @@ export class HomeDoctor {
 
   // Fecha actual
   fechaHoy: Date = new Date();
+
+  // Estado del menú desplegable
+  mostrarMenuDoctor: boolean = false;
 
   // Variables para el calendario
   mesActual: Date = new Date();
@@ -181,7 +187,7 @@ export class HomeDoctor {
     }
   ];
 
-  constructor() { }
+  constructor(private router: Router) { }
 
   ngOnInit(): void {
     // Inicialización del componente
@@ -191,32 +197,32 @@ export class HomeDoctor {
 
   // Métodos para manejar navegación del sidebar
   navegarAMenuPrincipal(): void {
-    console.log('Navegando a Menu Principal');
-    // Lógica de navegación
-
+    console.log('Ya estás en Menu Principal');
+    this.router.navigate(['/']);
   }
 
   navegarASesiones(): void {
     console.log('Navegando a Sesiones');
-    // Lógica de navegación a pantalla de sesiones
+    this.router.navigate(['/sesiones']);
   }
 
   navegarAModulos(): void {
     console.log('Navegando a Módulos');
-    // Lógica de navegación a pantalla de módulos
+    // this.router.navigate(['/modulos']); // Descomenta cuando esté listo
+    alert('Módulos - Próximamente disponible');
   }
 
   navegarANotificaciones(): void {
     console.log('Navegando a Notificaciones');
-    // Lógica de navegación a pantalla de notificaciones
+    this.router.navigate(['/notificaciones']);
   }
 
-  // Método para obtener sesión por hora específica
+  // Metodo para obtener sesión por hora específica
   obtenerSesionPorHora(hora: string): SesionAgenda | null {
     return this.agendaHoy.find(sesion => sesion.hora === hora) || null;
   }
 
-  // Método para formatear fecha
+  // Metodo para formatear fecha
   formatearFecha(fecha: Date): string {
     return fecha.toLocaleDateString('es-ES', {
       weekday: 'long',
@@ -226,7 +232,7 @@ export class HomeDoctor {
     });
   }
 
-  // Método para formatear fecha corta
+  // Metodo para formatear fecha corta
   formatearFechaCorta(fecha: Date): string {
     return fecha.toLocaleDateString('es-ES', {
       day: '2-digit',
@@ -235,12 +241,12 @@ export class HomeDoctor {
     });
   }
 
-  // Método para obtener el tipo de cita en español
+  // Metodo para obtener el tipo de cita en español
   obtenerTipoCita(tipo: 'sesion' | 'consulta'): string {
     return tipo === 'sesion' ? 'Sesión' : 'Consulta';
   }
 
-  // Método para cargar datos iniciales
+  // Metodo para cargar datos iniciales
   private cargarDatosIniciales(): void {
     // Aquí se pueden cargar datos desde servicios
     console.log('Datos iniciales cargados');
@@ -249,18 +255,47 @@ export class HomeDoctor {
     console.log('Sesiones próximas:', this.sesionesProximas);
   }
 
-  // Método para manejar click en perfil doctor
-  abrirPerfilDoctor(): void {
-    console.log('Abriendo perfil del doctor:', this.doctorActual);
-    // Lógica para abrir perfil o menú del doctor
+  // Metodo para manejar click en perfil doctor
+  toggleMenuDoctor(): void {
+    this.mostrarMenuDoctor = !this.mostrarMenuDoctor;
   }
 
-  // Método para obtener el día de la semana
+  // Cerrar menú cuando se hace click fuera
+  cerrarMenuDoctor(): void {
+    this.mostrarMenuDoctor = false;
+  }
+
+  // Funcionalidades del menú del doctor
+  abrirConfiguracion(): void {
+    this.cerrarMenuDoctor();
+    console.log('Abriendo configuración del doctor');
+    // this.router.navigate(['/configuracion']); // Descomenta cuando esté listo
+    alert('Configuración - Próximamente disponible');
+  }
+
+  cerrarSesion(): void {
+    this.cerrarMenuDoctor();
+    console.log('Cerrando sesión');
+    // Lógica para cerrar sesión
+    if (confirm('¿Estás seguro que deseas cerrar sesión?')) {
+      // this.router.navigate(['/login']); // Descomenta cuando esté listo
+      alert('Sesión cerrada - Redirigiendo al login...');
+    }
+  }
+
+  // Función de contactos
+  abrirContactos(): void {
+    console.log('Abriendo contactos');
+    // this.router.navigate(['/contactos']); // Descomenta cuando esté listo
+    alert('Contactos - Próximamente disponible');
+  }
+
+  // Metodo para obtener el día de la semana
   obtenerDiaSemana(): string {
     return this.fechaHoy.toLocaleDateString('es-ES', { weekday: 'long' });
   }
 
-  // Método para obtener la fecha formateada para el header
+  // Metodo para obtener la fecha formateada para el header
   obtenerFechaHeader(): string {
     return this.fechaHoy.toLocaleDateString('es-ES', {
       day: 'numeric',

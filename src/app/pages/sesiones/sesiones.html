@@ -3,7 +3,7 @@
   <!-- SIDEBAR - MENU LATERAL (MISMO QUE HOME-DOCTOR) -->
   <div class="sidebar">
     <div class="sidebar-header">
-      <h2>MediApp</h2>
+      <h2>Neudrassil</h2>
     </div>
 
     <nav class="sidebar-nav">
@@ -55,6 +55,37 @@
       <div class="header-left">
         <h1 class="page-title">Gestión de Sesiones</h1>
         <p class="page-subtitle">Administra todas tus citas y sesiones programadas</p>
+      </div>
+
+      <div class="header-actions">
+        <!-- Botón de Contactos -->
+        <button class="contacts-btn" (click)="abrirContactos()">
+          <i class="icon-contacts"></i>
+          <span>Contactos</span>
+        </button>
+
+        <!-- Menú desplegable del doctor -->
+        <div class="doctor-dropdown" [class.open]="mostrarMenuDoctor">
+          <button
+            class="doctor-profile-btn"
+            (click)="toggleMenuDoctor()">
+            <img src="https://via.placeholder.com/50x50/4CAF50/white?text=CM" alt="Doctor" class="doctor-avatar">
+            <span class="doctor-name">Dr. Carlos</span>
+            <i class="icon-chevron-down" [class.rotated]="mostrarMenuDoctor"></i>
+          </button>
+
+          <!-- Menú desplegable -->
+          <div class="dropdown-menu" *ngIf="mostrarMenuDoctor">
+            <button class="dropdown-item" (click)="abrirConfiguracion()">
+              <i class="icon-settings"></i>
+              <span>Configuración</span>
+            </button>
+            <button class="dropdown-item" (click)="cerrarSesion()">
+              <i class="icon-logout"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="header-stats">

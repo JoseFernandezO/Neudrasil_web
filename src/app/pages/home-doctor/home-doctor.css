@@ -10,7 +10,7 @@
 .sidebar {
   width: 280px;
   background: linear-gradient(135deg, #4dffa6 0%, #ccffff 100%);
-  color: White;
+  color: #1e293b;
   padding: 2rem 0;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
   position: fixed;
@@ -22,7 +22,7 @@
 
 .sidebar-header {
   padding: 0 2rem 2rem 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(30, 41, 59, 0.2);
   margin-bottom: 2rem;
 }
 
@@ -31,6 +31,7 @@
   font-weight: 700;
   margin: 0;
   text-align: center;
+  color: #1e293b;
 }
 
 .nav-list {
@@ -48,7 +49,7 @@
   padding: 1rem 2rem;
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(30, 41, 59, 0.8);
   font-size: 1rem;
   text-align: left;
   cursor: pointer;
@@ -56,18 +57,18 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-
 }
 
 .nav-button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
+  background: rgba(30, 41, 59, 0.1);
+  color: #1e293b;
 }
 
 .nav-item.active .nav-button {
-  background: rgba(255, 255, 255, 0.2);
-  color: black;
-  border-right: 4px solid white;
+  background: rgba(30, 41, 59, 0.2);
+  color: #1e293b;
+  border-right: 4px solid #1e293b;
+  font-weight: 600;
 }
 
 .nav-button i {
@@ -88,6 +89,9 @@
 .icon-chevron-right::before { content: '▶'; }
 .icon-calendar-small::before { content: '📅'; }
 .icon-note::before { content: '📝'; }
+.icon-contacts::before { content: '👤'; }
+.icon-settings::before { content: '⚙️'; }
+.icon-logout::before { content: '🚪'; }
 
 /* 2. MAIN CONTENT */
 .main-content {
@@ -128,6 +132,35 @@
   margin: 0;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.contacts-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #4dffa6, #ccffff);
+  border: 1px solid #4dffa6;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.contacts-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(77, 255, 166, 0.3);
+}
+
+.doctor-dropdown {
+  position: relative;
+}
+
 .doctor-profile-btn {
   display: flex;
   align-items: center;
@@ -142,6 +175,72 @@
 
 .doctor-profile-btn:hover {
   background: #e2e8f0;
+}
+
+.doctor-dropdown.open .doctor-profile-btn {
+  background: #e2e8f0;
+  border-color: #4dffa6;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e2e8f0;
+  min-width: 200px;
+  z-index: 1100;
+  overflow: hidden;
+  animation: dropdownSlideIn 0.2s ease-out;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+  background: #f9fafb;
+}
+
+.dropdown-item:last-child {
+  border-top: 1px solid #e2e8f0;
+  color: #dc2626;
+}
+
+.dropdown-item:last-child:hover {
+  background: #fef2f2;
+}
+
+.icon-chevron-down {
+  transition: transform 0.2s ease;
+}
+
+.icon-chevron-down.rotated {
+  transform: rotate(180deg);
 }
 
 .doctor-avatar {
@@ -241,8 +340,8 @@
 }
 
 .agenda-header {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: linear-gradient(135deg, #4dffa6, #ccffff);
+  color: #1e293b;
   padding: 1.5rem 2rem;
 }
 
@@ -347,14 +446,14 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem 2rem;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: linear-gradient(135deg, #4dffa6, #ccffff);
+  color: #1e293b;
 }
 
 .calendar-nav-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(30, 41, 59, 0.2);
   border: none;
-  color: white;
+  color: #1e293b;
   padding: 0.5rem;
   border-radius: 8px;
   cursor: pointer;
@@ -367,7 +466,7 @@
 }
 
 .calendar-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(30, 41, 59, 0.3);
 }
 
 .calendar-title {
@@ -380,12 +479,13 @@
   margin: 0;
   font-size: 1.5rem;
   font-weight: 600;
+  color: #1e293b;
 }
 
 .btn-today {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
+  background: rgba(30, 41, 59, 0.2);
+  border: 1px solid rgba(30, 41, 59, 0.3);
+  color: #1e293b;
   padding: 0.5rem 1rem;
   border-radius: 8px;
   cursor: pointer;
@@ -394,7 +494,7 @@
 }
 
 .btn-today:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(30, 41, 59, 0.3);
 }
 
 .calendar-grid {
@@ -594,13 +694,14 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: linear-gradient(135deg, #4dffa6, #ccffff);
+  color: #1e293b;
+  border: 1px solid #4dffa6;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(77, 255, 166, 0.4);
 }
 
 .btn-secondary {

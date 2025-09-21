@@ -1,0 +1,265 @@
+<div class="notificaciones-container">
+
+  <!-- SIDEBAR - MENU LATERAL -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Neudrassil</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarAMenuPrincipal()">
+            <i class="icon-home"></i>
+            <span>Menú Principal</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarASesiones()">
+            <i class="icon-calendar"></i>
+            <span>Sesiones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarAModulos()">
+            <i class="icon-grid"></i>
+            <span>Módulos</span>
+          </button>
+        </li>
+
+        <li class="nav-item active">
+          <button
+            class="nav-button"
+            (click)="navegarANotificaciones()">
+            <i class="icon-bell"></i>
+            <span>Notificaciones</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-content">
+
+    <!-- HEADER DE LA PÁGINA -->
+    <header class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">Notificaciones y Mensajes</h1>
+        <p class="page-subtitle">Gestiona tus alertas, mensajes y comunicaciones</p>
+      </div>
+
+      <div class="header-actions">
+        <!-- Botón de Contactos -->
+        <button class="contacts-btn" (click)="abrirContactos()">
+          <i class="icon-contacts"></i>
+          <span>Contactos</span>
+        </button>
+
+        <!-- Menú desplegable del doctor -->
+        <div class="doctor-dropdown" [class.open]="mostrarMenuDoctor">
+          <button
+            class="doctor-profile-btn"
+            (click)="toggleMenuDoctor()">
+            <img src="https://via.placeholder.com/50x50/4CAF50/white?text=CM" alt="Doctor" class="doctor-avatar">
+            <span class="doctor-name">Dr. Carlos</span>
+            <i class="icon-chevron-down" [class.rotated]="mostrarMenuDoctor"></i>
+          </button>
+
+          <!-- Menú desplegable -->
+          <div class="dropdown-menu" *ngIf="mostrarMenuDoctor">
+            <button class="dropdown-item" (click)="abrirConfiguracion()">
+              <i class="icon-settings"></i>
+              <span>Configuración</span>
+            </button>
+            <button class="dropdown-item" (click)="cerrarSesion()">
+              <i class="icon-logout"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-mini no-leidas">
+          <span class="stat-number">{{ noLeidas }}</span>
+          <span class="stat-label">Sin leer</span>
+        </div>
+        <div class="stat-mini mensajes">
+          <span class="stat-number">{{ mensajesDoctores }}</span>
+          <span class="stat-label">Mensajes</span>
+        </div>
+        <div class="stat-mini total">
+          <span class="stat-number">{{ totalNotificaciones }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS Y ACCIONES -->
+    <section class="filtros-section">
+      <div class="filtros-container">
+
+        <!-- Búsqueda -->
+        <div class="filtro-group search-group">
+          <label>Buscar:</label>
+          <input
+            type="text"
+            [(ngModel)]="filtros.busqueda"
+            (input)="aplicarFiltros()"
+            placeholder="Nombre, área de trabajo, mensaje..."
+            class="filtro-input search-input">
+        </div>
+
+        <!-- Filtro por área -->
+        <div class="filtro-group">
+          <label>Área:</label>
+          <select
+            [(ngModel)]="filtros.area"
+            (change)="aplicarFiltros()"
+            class="filtro-select">
+            <option *ngFor="let area of areas" [value]="area.valor">
+              {{ area.texto }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Filtro por tipo -->
+        <div class="filtro-group">
+          <label>Tipo:</label>
+          <select
+            [(ngModel)]="filtros.tipo"
+            (change)="aplicarFiltros()"
+            class="filtro-select">
+            <option *ngFor="let tipo of tiposNotificacion" [value]="tipo.valor">
+              {{ tipo.texto }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Filtro por estado -->
+        <div class="filtro-group">
+          <label>Estado:</label>
+          <select
+            [(ngModel)]="filtros.leida"
+            (change)="aplicarFiltros()"
+            class="filtro-select">
+            <option value="todas">Todas</option>
+            <option value="no_leidas">Sin leer</option>
+            <option value="leidas">Leídas</option>
+          </select>
+        </div>
+
+        <!-- Botones de acción -->
+        <button class="btn-limpiar" (click)="limpiarFiltros()">
+          <i class="icon-refresh"></i>
+          Limpiar
+        </button>
+
+        <button class="btn-mark-all" (click)="marcarTodasComoLeidas()" *ngIf="noLeidas > 0">
+          <i class="icon-check-all"></i>
+          Marcar todas como leídas
+        </button>
+      </div>
+    </section>
+
+    <!-- LISTA DE NOTIFICACIONES -->
+    <section class="notificaciones-lista">
+
+      <div *ngIf="notificacionesFiltradas.length === 0" class="no-notificaciones">
+        <i class="icon-bell-empty"></i>
+        <h3>No hay notificaciones</h3>
+        <p>No se encontraron notificaciones que coincidan con los filtros seleccionados</p>
+      </div>
+
+      <div
+        *ngFor="let notificacion of notificacionesFiltradas; trackBy: trackByNotificacion"
+        class="notificacion-card"
+        [class.no-leida]="!notificacion.leida"
+        [class]="obtenerClaseTipo(notificacion.tipo)"
+        (click)="marcarComoLeida(notificacion)">
+
+        <!-- Indicador de prioridad -->
+        <div class="prioridad-indicator" [class]="obtenerClasePrioridad(notificacion.prioridad)"></div>
+
+        <!-- Avatar del remitente -->
+        <div class="remitente-avatar">
+          <img [src]="notificacion.remitente.avatar" [alt]="notificacion.remitente.nombre">
+          <div class="tipo-badge" [class]="obtenerClaseTipo(notificacion.tipo)">
+            {{ obtenerIconoTipo(notificacion.tipo) }}
+          </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <div class="notificacion-contenido">
+          <div class="notificacion-header">
+            <h3 class="notificacion-titulo">{{ notificacion.titulo }}</h3>
+            <span class="notificacion-tiempo">{{ formatearFecha(notificacion.fechaCreacion) }}</span>
+          </div>
+
+          <div class="remitente-info">
+            <span class="remitente-nombre">
+              {{ notificacion.remitente.nombre }} {{ notificacion.remitente.apellido }}
+            </span>
+            <span class="remitente-tipo" *ngIf="notificacion.remitente.especialidad">
+              • {{ notificacion.remitente.especialidad }}
+            </span>
+            <span class="area-badge">{{ notificacion.area }}</span>
+          </div>
+
+          <p class="notificacion-mensaje">{{ notificacion.mensaje }}</p>
+        </div>
+
+        <!-- Acciones -->
+        <div class="notificacion-acciones">
+
+          <!-- Estado de lectura -->
+          <button
+            class="btn-estado"
+            [class.leida]="notificacion.leida"
+            (click)="$event.stopPropagation(); notificacion.leida ? marcarComoNoLeida(notificacion) : marcarComoLeida(notificacion)"
+            [title]="notificacion.leida ? 'Marcar como no leída' : 'Marcar como leída'">
+            <i [class]="notificacion.leida ? 'icon-eye-off' : 'icon-eye'"></i>
+          </button>
+
+          <!-- Botón responder (solo para mensajes de doctores) -->
+          <button
+            *ngIf="notificacion.tipo === 'mensaje_doctor'"
+            class="btn-responder"
+            (click)="$event.stopPropagation(); responderMensaje(notificacion)"
+            title="Responder mensaje">
+            <i class="icon-reply"></i>
+          </button>
+
+          <!-- Botón ver cita (solo para notificaciones de citas) -->
+          <button
+            *ngIf="notificacion.citaId"
+            class="btn-ver-cita"
+            (click)="$event.stopPropagation(); verDetalleCita(notificacion)"
+            title="Ver detalles de la cita">
+            <i class="icon-external-link"></i>
+          </button>
+
+          <!-- Botón eliminar -->
+          <button
+            class="btn-eliminar"
+            (click)="$event.stopPropagation(); eliminarNotificacion(notificacion)"
+            title="Eliminar notificación">
+            <i class="icon-trash"></i>
+          </button>
+
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>

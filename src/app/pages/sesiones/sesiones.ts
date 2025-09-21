@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 interface Paciente {
   id: number;
@@ -174,7 +175,10 @@ export class SesionesComponent implements OnInit {
   sesionesProgramadas = 0;
   sesionesCanceladas = 0;
 
-  constructor() { }
+  // Estado del menú desplegable
+  mostrarMenuDoctor: boolean = false;
+
+  constructor(private router: Router) { }
 
   ngOnInit(): void {
     this.aplicarFiltros();
@@ -402,7 +406,7 @@ export class SesionesComponent implements OnInit {
 
   navegarAMenuPrincipal(): void {
     console.log('Navegando a Menu Principal');
-    // Lógica de navegación al home-doctor
+    this.router.navigate(['/']);
   }
 
   navegarASesiones(): void {
@@ -412,17 +416,47 @@ export class SesionesComponent implements OnInit {
 
   navegarAModulos(): void {
     console.log('Navegando a Módulos');
-    // Lógica de navegación a pantalla de módulos
+    // this.router.navigate(['/modulos']); // Descomenta cuando esté listo
+    alert('Módulos - Próximamente disponible');
   }
 
   navegarANotificaciones(): void {
     console.log('Navegando a Notificaciones');
-    // Lógica de navegación a pantalla de notificaciones
+    this.router.navigate(['/notificaciones']);
+  }
+
+  // === MÉTODOS DEL MENÚ DEL DOCTOR ===
+
+  toggleMenuDoctor(): void {
+    this.mostrarMenuDoctor = !this.mostrarMenuDoctor;
+  }
+
+  cerrarMenuDoctor(): void {
+    this.mostrarMenuDoctor = false;
+  }
+
+  abrirConfiguracion(): void {
+    this.cerrarMenuDoctor();
+    console.log('Abriendo configuración del doctor');
+    alert('Configuración - Próximamente disponible');
+  }
+
+  cerrarSesion(): void {
+    this.cerrarMenuDoctor();
+    console.log('Cerrando sesión');
+    if (confirm('¿Estás seguro que deseas cerrar sesión?')) {
+      alert('Sesión cerrada - Redirigiendo al login...');
+    }
+  }
+
+  abrirContactos(): void {
+    console.log('Abriendo contactos');
+    alert('Contactos - Próximamente disponible');
   }
 
   volverAHome(): void {
     console.log('Volviendo a Home Doctor');
-    // Lógica de navegación
+    this.router.navigate(['/']);
   }
 
   // === VALIDACIONES PARA LA EDICIÓN ===

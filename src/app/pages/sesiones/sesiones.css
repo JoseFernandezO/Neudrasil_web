@@ -9,8 +9,8 @@
 /* SIDEBAR (MISMO QUE HOME-DOCTOR) */
 .sidebar {
   width: 280px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #4dffa6 0%, #ccffff 100%);
+  color: #1e293b;
   padding: 2rem 0;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
   position: fixed;
@@ -22,7 +22,7 @@
 
 .sidebar-header {
   padding: 0 2rem 2rem 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-bottom: 1px solid rgba(30, 41, 59, 0.2);
   margin-bottom: 2rem;
 }
 
@@ -31,6 +31,7 @@
   font-weight: 700;
   margin: 0;
   text-align: center;
+  color: #1e293b;
 }
 
 .nav-list {
@@ -48,7 +49,7 @@
   padding: 1rem 2rem;
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(30, 41, 59, 0.8);
   font-size: 1rem;
   text-align: left;
   cursor: pointer;
@@ -56,6 +57,25 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.nav-button:hover {
+  background: rgba(30, 41, 59, 0.1);
+  color: #1e293b;
+}
+
+.nav-item.active .nav-button {
+  background: rgba(30, 41, 59, 0.2);
+  color: #1e293b;
+  border-right: 4px solid #1e293b;
+  font-weight: 600;
+font-size: 1rem;
+text-align: left;
+cursor: pointer;
+transition: all 0.3s ease;
+display: flex;
+align-items: center;
+gap: 1rem;
 }
 
 .nav-button:hover {
@@ -88,6 +108,10 @@
 .icon-close::before { content: '✖️'; }
 .icon-refresh::before { content: '🔄'; }
 .icon-calendar-empty::before { content: '📅'; }
+.icon-contacts::before { content: '👤'; }
+.icon-settings::before { content: '⚙️'; }
+.icon-logout::before { content: '🚪'; }
+.icon-chevron-down::before { content: '▼'; }
 
 /* MAIN CONTENT */
 .main-content {
@@ -99,9 +123,10 @@
 
 /* HEADER DE LA PÁGINA */
 .page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 2rem;
+  align-items: start;
   margin-bottom: 2rem;
   background: white;
   padding: 2rem;
@@ -120,6 +145,129 @@
   color: #64748b;
   font-size: 1rem;
   margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.contacts-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, #4dffa6, #ccffff);
+  border: 1px solid #4dffa6;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.contacts-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(77, 255, 166, 0.3);
+}
+
+.doctor-dropdown {
+  position: relative;
+}
+
+.doctor-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.doctor-profile-btn:hover {
+  background: #e2e8f0;
+}
+
+.doctor-dropdown.open .doctor-profile-btn {
+  background: #e2e8f0;
+  border-color: #4dffa6;
+}
+
+.doctor-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.doctor-name {
+  font-weight: 500;
+  color: #374151;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e2e8f0;
+  min-width: 200px;
+  z-index: 1100;
+  overflow: hidden;
+  animation: dropdownSlideIn 0.2s ease-out;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.dropdown-item:hover {
+  background: #f9fafb;
+}
+
+.dropdown-item:last-child {
+  border-top: 1px solid #e2e8f0;
+  color: #dc2626;
+}
+
+.dropdown-item:last-child:hover {
+  background: #fef2f2;
+}
+
+.icon-chevron-down {
+  transition: transform 0.2s ease;
+}
+
+.icon-chevron-down.rotated {
+  transform: rotate(180deg);
 }
 
 .header-stats {
@@ -648,13 +796,14 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: linear-gradient(135deg, #4dffa6, #ccffff);
+  color: #1e293b;
+  border: 1px solid #4dffa6;
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(77, 255, 166, 0.4);
 }
 
 .btn-primary:disabled {
