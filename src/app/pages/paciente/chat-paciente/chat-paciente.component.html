@@ -1,0 +1,98 @@
+<div class="chat-container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header"><h2>Neudrassil</h2></div>
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item"><button class="nav-button" (click)="navegarAHome()"><i class="icon-home"></i><span>Inicio</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMisSesiones()"><i class="icon-calendar"></i><span>Mis Sesiones</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMiProgreso()"><i class="icon-chart"></i><span>Mi Progreso</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMiDoctor()"><i class="icon-doctor"></i><span>Mi Doctor</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarANotificaciones()"><i class="icon-bell"></i><span>Notificaciones</span></button></li>
+        <li class="nav-item active"><button class="nav-button"><i class="icon-chat"></i><span>Mensajes</span></button></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- HEADER -->
+    <header class="page-header">
+      <div class="header-left">
+        <h1>Chat con mi Doctor</h1>
+        <p>Comunicación directa y segura</p>
+      </div>
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+          <button class="usuario-btn" (click)="toggleMenuUsuario()">
+            <img src="https://via.placeholder.com/40" alt="Usuario" class="usuario-avatar">
+            <span>Usuario</span>
+            <i class="icon-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+            <button class="dropdown-item" (click)="cerrarSesion()"><i class="icon-logout"></i><span>Cerrar Sesión</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CHAT AREA -->
+    <div class="chat-area">
+
+      <!-- LOADING -->
+      <div *ngIf="loading" class="loading-chat">Cargando conversación...</div>
+
+      <!-- NO DOCTOR -->
+      <div *ngIf="!loading && !doctorId" class="no-doctor-chat">
+        <p>No tienes un doctor asignado</p>
+        <p>Contacta con la administración para ser asignado a un profesional</p>
+      </div>
+
+      <!-- MENSAJES -->
+      <div *ngIf="!loading && doctorId" class="chat-wrapper">
+
+        <div class="mensajes-container">
+          <div *ngIf="mensajes.length === 0" class="no-mensajes">
+            <p>No hay mensajes aún</p>
+            <p>Inicia la conversación con tu doctor</p>
+          </div>
+
+          <div *ngFor="let mensaje of mensajes"
+               class="mensaje"
+               [class.mensaje-propio]="esMensajePropio(mensaje)"
+               [class.mensaje-otro]="!esMensajePropio(mensaje)">
+
+            <div class="mensaje-bubble">
+              <p class="mensaje-texto">{{ mensaje.contenido }}</p>
+              <span class="mensaje-hora">{{ formatearHora(mensaje.fecha_envio) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- INPUT DE MENSAJE -->
+        <div class="mensaje-input-container">
+          <form (submit)="enviarMensaje(); $event.preventDefault()" class="mensaje-form">
+            <input
+              type="text"
+              [(ngModel)]="nuevoMensaje"
+              name="nuevoMensaje"
+              placeholder="Escribe tu mensaje..."
+              class="mensaje-input"
+              [disabled]="!chatId">
+            <button
+              type="submit"
+              class="btn-enviar"
+              [disabled]="!nuevoMensaje.trim() || !chatId">
+              Enviar
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

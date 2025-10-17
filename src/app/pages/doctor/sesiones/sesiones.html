@@ -1,0 +1,395 @@
+<div class="sesiones-container">
+
+  <!-- SIDEBAR - MENU LATERAL (MISMO QUE HOME-DOCTOR) -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Neudrassil</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarAMenuPrincipal()">
+            <i class="icon-home"></i>
+            <span>Menú Principal</span>
+          </button>
+        </li>
+
+        <li class="nav-item active">
+          <button
+            class="nav-button"
+            (click)="navegarASesiones()">
+            <i class="icon-calendar"></i>
+            <span>Sesiones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarAModulos()">
+            <i class="icon-grid"></i>
+            <span>Módulos</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button
+            class="nav-button"
+            (click)="navegarANotificaciones()">
+            <i class="icon-bell"></i>
+            <span>Notificaciones</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-content">
+
+    <!-- HEADER DE LA PÁGINA -->
+    <header class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">Gestión de Sesiones</h1>
+        <p class="page-subtitle">Administra todas tus citas y sesiones programadas</p>
+      </div>
+
+      <div class="header-actions">
+        <!-- Botón de Contactos -->
+        <button class="contacts-btn" (click)="abrirContactos()">
+          <i class="icon-contacts"></i>
+          <span>Contactos</span>
+        </button>
+
+        <!-- Menú desplegable del doctor -->
+        <div class="doctor-dropdown" [class.open]="mostrarMenuDoctor">
+          <button
+            class="doctor-profile-btn"
+            (click)="toggleMenuDoctor()">
+            <img src="https://via.placeholder.com/50x50/4CAF50/white?text=CM" alt="Doctor" class="doctor-avatar">
+            <span class="doctor-name">Dr. Carlos</span>
+            <i class="icon-chevron-down" [class.rotated]="mostrarMenuDoctor"></i>
+          </button>
+
+          <!-- Menú desplegable -->
+          <div class="dropdown-menu" *ngIf="mostrarMenuDoctor">
+            <button class="dropdown-item" (click)="abrirConfiguracion()">
+              <i class="icon-settings"></i>
+              <span>Configuración</span>
+            </button>
+            <button class="dropdown-item" (click)="cerrarSesion()">
+              <i class="icon-logout"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-mini programadas">
+          <span class="stat-number">{{ sesionesProgramadas }}</span>
+          <span class="stat-label">Programadas</span>
+        </div>
+        <div class="stat-mini completadas">
+          <span class="stat-number">{{ sesionesCompletadas }}</span>
+          <span class="stat-label">Completadas</span>
+        </div>
+        <div class="stat-mini total">
+          <span class="stat-number">{{ totalSesiones }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS Y BÚSQUEDA -->
+    <section class="filtros-section">
+      <div class="filtros-container">
+
+        <div class="filtro-group">
+          <label>Estado:</label>
+          <select
+            [(ngModel)]="filtros.estado"
+            (change)="aplicarFiltros()"
+            class="filtro-select">
+            <option value="todas">Todas</option>
+            <option value="programada">Programadas</option>
+            <option value="completada">Completadas</option>
+            <option value="cancelada">Canceladas</option>
+            <option value="no_asistio">No asistió</option>
+          </select>
+        </div>
+
+        <div class="filtro-group">
+          <label>Tipo:</label>
+          <select
+            [(ngModel)]="filtros.tipo"
+            (change)="aplicarFiltros()"
+            class="filtro-select">
+            <option value="todos">Todos</option>
+            <option value="sesion">Sesión</option>
+            <option value="consulta">Consulta</option>
+            <option value="seguimiento">Seguimiento</option>
+            <option value="evaluacion">Evaluación</option>
+          </select>
+        </div>
+
+        <div class="filtro-group">
+          <label>Desde:</label>
+          <input
+            type="date"
+            [(ngModel)]="filtros.fechaInicio"
+            (change)="aplicarFiltros()"
+            class="filtro-input">
+        </div>
+
+        <div class="filtro-group">
+          <label>Hasta:</label>
+          <input
+            type="date"
+            [(ngModel)]="filtros.fechaFin"
+            (change)="aplicarFiltros()"
+            class="filtro-input">
+        </div>
+
+        <div class="filtro-group search-group">
+          <label>Buscar:</label>
+          <input
+            type="text"
+            [(ngModel)]="filtros.busqueda"
+            (input)="aplicarFiltros()"
+            placeholder="Nombre del paciente o diagnóstico..."
+            class="filtro-input search-input">
+        </div>
+
+        <button class="btn-limpiar" (click)="limpiarFiltros()">
+          <i class="icon-refresh"></i>
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- LISTA DE SESIONES -->
+    <section class="sesiones-lista">
+
+      <div *ngIf="sesionesFiltradas.length === 0" class="no-sesiones">
+        <i class="icon-calendar-empty"></i>
+        <h3>No se encontraron sesiones</h3>
+        <p>No hay sesiones que coincidan con los filtros seleccionados</p>
+      </div>
+
+      <div
+        *ngFor="let sesion of sesionesFiltradas; trackBy: trackBySesion"
+        class="sesion-card"
+        [class]="obtenerClaseEstado(sesion.estado)">
+
+        <!-- Información del Paciente -->
+        <div class="sesion-paciente">
+          <h3 class="paciente-nombre">
+            {{ sesion.paciente.nombre }} {{ sesion.paciente.apellido }}
+          </h3>
+          <p class="paciente-contacto">
+            <i class="icon-phone"></i>{{ sesion.paciente.telefono }}
+          </p>
+          <p class="paciente-email">
+            <i class="icon-email"></i>{{ sesion.paciente.email }}
+          </p>
+        </div>
+
+        <!-- Detalles de la Sesión -->
+        <div class="sesion-detalles">
+          <div class="detalle-fecha">
+            <i class="icon-calendar"></i>
+            <span>{{ formatearFechaCorta(sesion.fecha) }}</span>
+          </div>
+
+          <div class="detalle-hora">
+            <i class="icon-clock"></i>
+            <span>{{ sesion.hora }} ({{ sesion.duracion }}min)</span>
+          </div>
+
+          <div class="detalle-tipo" [class]="obtenerClaseTipo(sesion.tipo)">
+            {{ obtenerTextoTipo(sesion.tipo) }}
+          </div>
+        </div>
+
+        <!-- Diagnóstico y Notas -->
+        <div class="sesion-info">
+          <div class="diagnostico">
+            <strong>Diagnóstico:</strong>
+            <span>{{ sesion.diagnostico }}</span>
+          </div>
+
+          <div class="notas">
+            <strong>Notas:</strong>
+            <span>{{ sesion.notas }}</span>
+          </div>
+
+          <div *ngIf="sesion.motivoCancelacion" class="motivo-cancelacion">
+            <strong>Motivo cancelación:</strong>
+            <span>{{ sesion.motivoCancelacion }}</span>
+          </div>
+        </div>
+
+        <!-- Estado y Acciones -->
+        <div class="sesion-acciones">
+          <div class="estado-badge" [class]="obtenerClaseEstado(sesion.estado)">
+            {{ obtenerTextoEstado(sesion.estado) }}
+          </div>
+
+          <div class="acciones-buttons">
+            <button
+              *ngIf="puedeEditarse(sesion)"
+              class="btn-editar"
+              (click)="editarSesion(sesion)">
+              <i class="icon-edit"></i>
+              Editar
+            </button>
+
+            <button
+              *ngIf="puedeCancelarse(sesion)"
+              class="btn-cancelar"
+              (click)="abrirModalCancelacion(sesion)">
+              <i class="icon-cancel"></i>
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- MODAL DE EDICIÓN -->
+<div *ngIf="mostrarModalEdicion" class="modal-overlay" (click)="cancelarEdicion()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>Editar Sesión</h2>
+      <button class="btn-close" (click)="cancelarEdicion()">
+        <i class="icon-close"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="sesionEditando">
+      <div class="form-group">
+        <label>Paciente:</label>
+        <p class="paciente-readonly">
+          {{ sesionEditando.paciente.nombre }} {{ sesionEditando.paciente.apellido }}
+        </p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha:</label>
+          <input
+            type="date"
+            [value]="obtenerFechaParaInput(sesionEditando.fecha)"
+            (change)="actualizarFechaSesion($any($event.target).value)"
+            class="form-input">
+        </div>
+
+        <div class="form-group">
+          <label>Hora:</label>
+          <input
+            type="time"
+            [value]="obtenerHoraParaInput(sesionEditando.fecha)"
+            (change)="actualizarHoraSesion($any($event.target).value)"
+            class="form-input">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Duración (minutos):</label>
+          <select [(ngModel)]="sesionEditando.duracion" class="form-input">
+            <option [value]="30">30 minutos</option>
+            <option [value]="45">45 minutos</option>
+            <option [value]="60">60 minutos</option>
+            <option [value]="90">90 minutos</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo:</label>
+          <select [(ngModel)]="sesionEditando.tipo" class="form-input">
+            <option value="sesion">Sesión</option>
+            <option value="consulta">Consulta</option>
+            <option value="seguimiento">Seguimiento</option>
+            <option value="evaluacion">Evaluación</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notas:</label>
+        <textarea
+          [(ngModel)]="sesionEditando.notas"
+          rows="3"
+          class="form-textarea"
+          placeholder="Agregar notas adicionales..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cancelarEdicion()">
+        Cancelar
+      </button>
+      <button
+        class="btn-primary"
+        (click)="guardarEdicion()"
+        [disabled]="!validarFechaEdicion()">
+        Guardar Cambios
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL DE CANCELACIÓN -->
+<div *ngIf="mostrarModalCancelacion" class="modal-overlay" (click)="cerrarModalCancelacion()">
+  <div class="modal-content modal-cancelacion" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>Cancelar Sesión</h2>
+      <button class="btn-close" (click)="cerrarModalCancelacion()">
+        <i class="icon-close"></i>
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="sesionEditando">
+      <div class="cancelacion-info">
+        <p><strong>Paciente:</strong> {{ sesionEditando.paciente.nombre }} {{ sesionEditando.paciente.apellido }}</p>
+        <p><strong>Fecha:</strong> {{ formatearFecha(sesionEditando.fecha) }}</p>
+        <p><strong>Hora:</strong> {{ sesionEditando.hora }}</p>
+      </div>
+
+      <div class="form-group">
+        <label>Motivo de cancelación: <span class="required">*</span></label>
+        <textarea
+          [(ngModel)]="motivoCancelacion"
+          rows="3"
+          class="form-textarea"
+          placeholder="Especifica el motivo de la cancelación..."
+          required></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cerrarModalCancelacion()">
+        No cancelar
+      </button>
+      <button
+        class="btn-danger"
+        (click)="cancelarSesion()"
+        [disabled]="!motivoCancelacion.trim()">
+        Confirmar Cancelación
+      </button>
+    </div>
+
+  </div>
+</div>

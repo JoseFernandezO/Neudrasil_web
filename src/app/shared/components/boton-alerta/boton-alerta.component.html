@@ -1,0 +1,52 @@
+<button class="boton-alerta" (click)="abrirModal()" title="Enviar alerta urgente a tu doctor">
+  <span class="alerta-icon">🚨</span>
+  <span class="alerta-text">Alerta Urgente</span>
+</button>
+
+<!-- MODAL -->
+<div *ngIf="mostrarModal" class="modal-overlay" (click)="cerrarModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>Enviar Alerta Urgente</h2>
+      <button class="btn-close" (click)="cerrarModal()">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="alerta-warning">
+        <span class="warning-icon">⚠️</span>
+        <p>Esta alerta notificará inmediatamente a tu doctor por correo electrónico y en el sistema.</p>
+        <p><strong>Úsala solo en situaciones que requieran atención urgente.</strong></p>
+      </div>
+
+      <div class="form-group">
+        <label>Describe la situación: <span class="required">*</span></label>
+        <textarea
+          [(ngModel)]="mensaje"
+          rows="5"
+          class="form-textarea"
+          placeholder="Explica brevemente qué está sucediendo..."
+          [disabled]="enviando"></textarea>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+      <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        class="btn-secondary"
+        (click)="cerrarModal()"
+        [disabled]="enviando">
+        Cancelar
+      </button>
+      <button
+        class="btn-danger"
+        (click)="enviarAlerta()"
+        [disabled]="enviando || !mensaje.trim()">
+        {{ enviando ? 'Enviando...' : 'Enviar Alerta' }}
+      </button>
+    </div>
+
+  </div>
+</div>

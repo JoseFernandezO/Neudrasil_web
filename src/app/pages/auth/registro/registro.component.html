@@ -1,0 +1,183 @@
+<div class="registro-container">
+  <div class="registro-card">
+
+    <!-- Header -->
+    <div class="registro-header">
+      <h1 class="logo-text">Registro</h1>
+      <p class="subtitle">Crea tu cuenta en Neudrassil</p>
+    </div>
+
+    <!-- Indicador de pasos -->
+    <div class="pasos-indicator">
+      <div class="paso" [class.active]="paso >= 1" [class.completed]="paso > 1">
+        <span class="paso-number">1</span>
+        <span class="paso-label">Tipo</span>
+      </div>
+      <div class="paso-line" [class.active]="paso > 1"></div>
+      <div class="paso" [class.active]="paso >= 2" [class.completed]="paso > 2">
+        <span class="paso-number">2</span>
+        <span class="paso-label">Datos</span>
+      </div>
+      <div class="paso-line" [class.active]="paso > 2"></div>
+      <div class="paso" [class.active]="paso >= 3">
+        <span class="paso-number">3</span>
+        <span class="paso-label">Confirmar</span>
+      </div>
+    </div>
+
+    <!-- PASO 1: Selección de tipo -->
+    <div *ngIf="paso === 1" class="paso-content">
+      <h3 class="paso-title">¿Cómo deseas registrarte?</h3>
+
+      <div class="tipo-buttons">
+        <button class="tipo-card" (click)="seleccionarTipo('paciente')">
+          <span class="tipo-icon">👤</span>
+          <span class="tipo-nombre">Paciente</span>
+          <span class="tipo-desc">Recibir tratamiento</span>
+        </button>
+
+        <button class="tipo-card" (click)="seleccionarTipo('doctor')">
+          <span class="tipo-icon">⚕️</span>
+          <span class="tipo-nombre">Doctor</span>
+          <span class="tipo-desc">Ofrecer servicios</span>
+        </button>
+      </div>
+
+      <p class="login-link">
+        ¿Ya tienes cuenta?
+        <a routerLink="/login">Inicia sesión aquí</a>
+      </p>
+    </div>
+
+    <!-- PASO 2: Datos básicos -->
+    <div *ngIf="paso === 2" class="paso-content">
+      <h3 class="paso-title">Datos de cuenta</h3>
+
+      <div class="form-group">
+        <label>Correo Electrónico</label>
+        <input type="email" [(ngModel)]="email" class="form-input" placeholder="tu@email.com">
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="password"
+            class="form-input"
+            placeholder="Mínimo 6 caracteres">
+          <button type="button" class="toggle-btn" (click)="togglePassword()">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Confirmar Contraseña</label>
+        <div class="password-wrapper">
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            class="form-input"
+            placeholder="Repite tu contraseña">
+          <button type="button" class="toggle-btn" (click)="toggleConfirmPassword()">
+            {{ showConfirmPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" [(ngModel)]="nombre" class="form-input" placeholder="Tu nombre">
+        </div>
+
+        <div class="form-group">
+          <label>Apellido</label>
+          <input type="text" [(ngModel)]="apellido" class="form-input" placeholder="Tu apellido">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="tel" [(ngModel)]="telefono" class="form-input" placeholder="+591 7555-1234">
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+      <div class="buttons-row">
+        <button type="button" class="btn-secondary" (click)="pasoAnterior()">
+          Atrás
+        </button>
+        <button type="button" class="btn-primary" (click)="siguientePaso()">
+          Siguiente
+        </button>
+      </div>
+    </div>
+
+    <!-- PASO 3: Datos específicos -->
+    <div *ngIf="paso === 3" class="paso-content">
+      <form (ngSubmit)="onSubmit()">
+
+        <!-- Campos para Doctor -->
+        <div *ngIf="tipo === 'doctor'">
+          <h3 class="paso-title">Datos profesionales</h3>
+
+          <div class="form-group">
+            <label>Especialidad</label>
+            <input
+              type="text"
+              [(ngModel)]="especialidad"
+              name="especialidad"
+              class="form-input"
+              placeholder="Ej: Psicólogo Clínico">
+          </div>
+
+          <div class="form-group">
+            <label>Cédula Profesional</label>
+            <input
+              type="text"
+              [(ngModel)]="cedulaProfesional"
+              name="cedulaProfesional"
+              class="form-input"
+              placeholder="Número de cédula">
+          </div>
+        </div>
+
+        <!-- Campos para Paciente -->
+        <div *ngIf="tipo === 'paciente'">
+          <h3 class="paso-title">Datos personales</h3>
+
+          <div class="form-group">
+            <label>Fecha de Nacimiento</label>
+            <input
+              type="date"
+              [(ngModel)]="fechaNacimiento"
+              name="fechaNacimiento"
+              class="form-input">
+          </div>
+        </div>
+
+        <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+        <div class="buttons-row">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="pasoAnterior()"
+            [disabled]="loading">
+            Atrás
+          </button>
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="loading">
+            {{ loading ? 'Registrando...' : 'Crear Cuenta' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>Neudrassil</h2>
+  </div>
+
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      <li *ngFor="let item of menuItems"
+          class="nav-item"
+          [class.active]="isActive(item.route)">
+        <button class="nav-button" (click)="navegarA(item.route)">
+          <i [class]="'icon-' + item.icon"></i>
+          <span>{{ item.label }}</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>

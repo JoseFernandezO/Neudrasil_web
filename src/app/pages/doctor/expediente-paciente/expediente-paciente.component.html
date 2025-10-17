@@ -1,0 +1,104 @@
+<div class="expediente-container">
+
+  <div class="main-content">
+
+    <header class="page-header">
+      <button class="btn-volver" (click)="volver()">← Volver</button>
+      <div class="header-left">
+        <h1>Expediente del Paciente</h1>
+        <p>Historial completo y notas de progreso</p>
+      </div>
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuDoctor">
+          <button class="usuario-btn" (click)="toggleMenuDoctor()">
+            <img src="https://via.placeholder.com/40" alt="Doctor" class="usuario-avatar">
+            <span>Dr. Usuario</span>
+            <i class="icon-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuDoctor">
+            <button class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div *ngIf="loading" class="loading">Cargando expediente...</div>
+
+    <div *ngIf="!loading && paciente" class="expediente-grid">
+
+      <!-- INFO DEL PACIENTE -->
+      <div class="info-paciente-card">
+        <img [src]="paciente.avatar_url || 'https://via.placeholder.com/120'" [alt]="paciente.nombre" class="paciente-foto">
+        <h2>{{ paciente.nombre }} {{ paciente.apellido }}</h2>
+        <div class="paciente-datos">
+          <div class="dato-item"><span>Edad:</span> {{ calcularEdad(paciente.fecha_nacimiento) }} años</div>
+          <div class="dato-item"><span>Email:</span> {{ paciente.email }}</div>
+          <div class="dato-item"><span>Teléfono:</span> {{ paciente.telefono }}</div>
+          <div class="dato-item" *ngIf="paciente.contacto_emergencia"><span>Contacto emergencia:</span> {{ paciente.contacto_emergencia }}</div>
+        </div>
+        <button class="btn-agregar-nota" (click)="abrirModalNota()">+ Agregar Nota General</button>
+      </div>
+
+      <!-- HISTORIAL DE SESIONES -->
+      <div class="historial-card">
+        <h3>Historial de Sesiones</h3>
+        <div class="sesiones-lista">
+          <div *ngFor="let sesion of sesiones" class="sesion-item">
+            <div class="sesion-fecha">{{ formatearFecha(sesion.fecha) }}</div>
+            <div class="sesion-tipo">{{ sesion.tipo }}</div>
+            <div class="sesion-estado">{{ sesion.estado }}</div>
+            <button class="btn-nota-sesion" (click)="abrirModalNota(sesion.id)">+ Nota</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTAS DE PROGRESO -->
+      <div class="notas-card">
+        <h3>Notas de Progreso</h3>
+        <div class="notas-timeline">
+          <div *ngFor="let nota of notas" class="nota-item">
+            <div class="nota-icon">{{ obtenerIconoTipo(nota.tipo) }}</div>
+            <div class="nota-content">
+              <div class="nota-header">
+                <span class="nota-tipo">{{ nota.tipo }}</span>
+                <span class="nota-fecha">{{ formatearFecha(nota.fecha) }}</span>
+              </div>
+              <p>{{ nota.contenido }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL AGREGAR NOTA -->
+<div *ngIf="mostrarModalNota" class="modal-overlay" (click)="cerrarModalNota()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Agregar Nota de Progreso</h2>
+      <button class="btn-close" (click)="cerrarModalNota()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Tipo de Nota</label>
+        <select [(ngModel)]="nuevaNota.tipo" class="form-input">
+          <option value="evaluacion">Evaluación</option>
+          <option value="observacion">Observación</option>
+          <option value="objetivo">Objetivo</option>
+          <option value="plan">Plan de Tratamiento</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Contenido</label>
+        <textarea [(ngModel)]="nuevaNota.contenido" rows="6" class="form-textarea" placeholder="Escribe la nota..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cerrarModalNota()">Cancelar</button>
+      <button class="btn-primary" (click)="guardarNota()" [disabled]="!nuevaNota.contenido.trim()">Guardar</button>
+    </div>
+  </div>
+</div>

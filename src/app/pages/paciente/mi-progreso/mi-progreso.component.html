@@ -1,0 +1,73 @@
+<div class="mi-progreso-container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Neudrassil</h2>
+    </div>
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item"><button class="nav-button" (click)="navegarAHome()"><i class="icon-home"></i><span>Inicio</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMisSesiones()"><i class="icon-calendar"></i><span>Mis Sesiones</span></button></li>
+        <li class="nav-item active"><button class="nav-button"><i class="icon-chart"></i><span>Mi Progreso</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMiDoctor()"><i class="icon-doctor"></i><span>Mi Doctor</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarANotificaciones()"><i class="icon-bell"></i><span>Notificaciones</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAChat()"><i class="icon-chat"></i><span>Mensajes</span></button></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <header class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">Mi Progreso</h1>
+        <p class="page-subtitle">Seguimiento de tu tratamiento</p>
+      </div>
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+          <button class="usuario-btn" (click)="toggleMenuUsuario()">
+            <img src="https://via.placeholder.com/40" alt="Usuario" class="usuario-avatar">
+            <span class="usuario-name">Usuario</span>
+            <i class="icon-chevron-down" [class.rotated]="mostrarMenuUsuario"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+            <button class="dropdown-item" (click)="cerrarSesion()"><i class="icon-logout"></i><span>Cerrar Sesión</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ESTADÍSTICAS -->
+    <section class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">📊</div><div><h3>{{ estadisticas.totalSesiones }}</h3><p>Total Sesiones</p></div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div><h3>{{ estadisticas.sesionesCompletadas }}</h3><p>Completadas</p></div></div>
+      <div class="stat-card"><div class="stat-icon">📅</div><div><h3>{{ estadisticas.mesActual }}</h3><p>Este Mes</p></div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div><h3>{{ estadisticas.porcentajeAsistencia }}%</h3><p>Asistencia</p></div></div>
+    </section>
+
+    <!-- NOTAS DE PROGRESO -->
+    <section class="notas-section">
+      <h2 class="section-title">Notas de Progreso</h2>
+
+      <div *ngIf="notas.length === 0" class="no-notas">
+        <p>Aún no hay notas de progreso registradas</p>
+      </div>
+
+      <div class="notas-timeline">
+        <div *ngFor="let nota of notas" class="nota-card" [class]="obtenerClaseTipo(nota.tipo)">
+          <div class="nota-icon">{{ obtenerIconoTipo(nota.tipo) }}</div>
+          <div class="nota-content">
+            <div class="nota-header">
+              <span class="nota-tipo">{{ nota.tipo }}</span>
+              <span class="nota-fecha">{{ formatearFecha(nota.fecha) }}</span>
+            </div>
+            <p class="nota-texto">{{ nota.contenido }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

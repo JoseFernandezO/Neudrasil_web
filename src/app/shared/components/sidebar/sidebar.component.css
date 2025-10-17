@@ -1,0 +1,85 @@
+.sidebar {
+  width: 280px;
+  background: linear-gradient(135deg, #4dffa6 0%, #ccffff 100%);
+  color: #1e293b;
+  padding: 2rem 0;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+}
+
+.sidebar-header {
+  padding: 0 2rem 2rem 2rem;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.2);
+  margin-bottom: 2rem;
+}
+
+.sidebar-header h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  text-align: center;
+  color: #1e293b;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-item {
+  margin-bottom: 0.5rem;
+}
+
+.nav-button {
+  width: 100%;
+  padding: 1rem 2rem;
+  background: none;
+  border: none;
+  color: rgba(30, 41, 59, 0.8);
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-button:hover {
+  background: rgba(30, 41, 59, 0.1);
+  color: #1e293b;
+}
+
+.nav-item.active .nav-button {
+  background: rgba(30, 41, 59, 0.2);
+  color: #1e293b;
+  border-right: 4px solid #1e293b;
+  font-weight: 600;
+}
+
+.nav-button i {
+  width: 20px;
+  text-align: center;
+}
+
+/* Icons */
+.icon-home::before { content: '🏠'; }
+.icon-calendar::before { content: '📅'; }
+.icon-grid::before { content: '▦'; }
+.icon-bell::before { content: '🔔'; }
+.icon-users::before { content: '👥'; }
+.icon-chart::before { content: '📈'; }
+.icon-doctor::before { content: '👨‍⚕️'; }
+.icon-chat::before { content: '💬'; }
+.icon-alert::before { content: '🚨'; }
+
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+}

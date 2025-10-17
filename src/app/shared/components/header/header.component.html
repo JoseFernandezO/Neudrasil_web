@@ -1,0 +1,43 @@
+<header class="main-header">
+  <div class="header-info">
+    <h1>Bienvenido, {{ usuario?.nombre }} {{ usuario?.apellido }}</h1>
+    <p class="header-subtitle" *ngIf="usuario?.tipo === 'doctor'">{{ usuario?.especialidad || 'Profesional de la Salud' }}</p>
+    <p class="header-subtitle" *ngIf="usuario?.tipo === 'paciente'">Paciente</p>
+    <p class="header-date">{{ obtenerDiaSemana() | titlecase }}, {{ obtenerFechaHeader() }}</p>
+  </div>
+
+  <div class="header-actions">
+    <!-- Botón de Contactos (solo para doctores) -->
+    <button
+      *ngIf="usuario?.tipo === 'doctor'"
+      class="contacts-btn"
+      (click)="onAbrirContactos()">
+      <i class="icon-contacts"></i>
+      <span>Contactos</span>
+    </button>
+
+    <!-- Menú desplegable del usuario -->
+    <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+      <button class="usuario-profile-btn" (click)="onToggleMenu()">
+        <img
+          [src]="usuario?.avatar_url || 'https://via.placeholder.com/50'"
+          [alt]="usuario?.nombre"
+          class="usuario-avatar">
+        <span class="usuario-name">{{ usuario?.nombre }}</span>
+        <i class="icon-chevron-down" [class.rotated]="mostrarMenuUsuario"></i>
+      </button>
+
+      <!-- Menú desplegable -->
+      <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+        <button class="dropdown-item settings">
+          <i class="icon-settings"></i>
+          <span>Configuración</span>
+        </button>
+        <button class="dropdown-item logout" (click)="onCerrarSesion()">
+          <i class="icon-logout"></i>
+          <span>Cerrar Sesión</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

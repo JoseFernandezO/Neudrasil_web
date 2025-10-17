@@ -1,0 +1,111 @@
+<div class="chat-doctor-container">
+
+  <div class="main-content">
+
+    <header class="page-header">
+      <button class="btn-volver" (click)="navegarAHome()">← Volver</button>
+      <div class="header-left">
+        <h1>Mensajería</h1>
+        <p>Comunícate con tus pacientes</p>
+      </div>
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuDoctor">
+          <button class="usuario-btn" (click)="toggleMenuDoctor()">
+            <img src="https://via.placeholder.com/40" alt="Doctor" class="usuario-avatar">
+            <span>Dr. Usuario</span>
+            <i class="icon-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuDoctor">
+            <button class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="chat-layout">
+
+      <!-- LISTA DE CHATS -->
+      <div class="chats-lista">
+        <h3>Conversaciones</h3>
+
+        <div *ngIf="chats.length === 0" class="no-chats">
+          <p>No hay conversaciones</p>
+        </div>
+
+        <div *ngFor="let chat of chats"
+             class="chat-item"
+             [class.active]="chatActual?.id === chat.id"
+             (click)="seleccionarChat(chat)">
+
+          <img [src]="obtenerAvatarContacto(chat)" [alt]="obtenerNombreContacto(chat)" class="chat-avatar">
+
+          <div class="chat-info">
+            <div class="chat-nombre">{{ obtenerNombreContacto(chat) }}</div>
+            <div class="chat-preview">{{ chat.ultimo_mensaje || 'Sin mensajes' }}</div>
+          </div>
+
+          <div class="chat-badge" *ngIf="chat.mensajes_no_leidos > 0">
+            {{ chat.mensajes_no_leidos }}
+          </div>
+        </div>
+      </div>
+
+      <!-- ÁREA DE CHAT -->
+      <div class="chat-area">
+
+        <div *ngIf="!chatActual" class="no-chat-seleccionado">
+          <p>Selecciona una conversación para comenzar</p>
+        </div>
+
+        <div *ngIf="chatActual" class="chat-activo">
+
+          <!-- HEADER DEL CHAT -->
+          <div class="chat-header">
+            <img [src]="obtenerAvatarContacto(chatActual)" [alt]="obtenerNombreContacto(chatActual)" class="chat-avatar-header">
+            <h3>{{ obtenerNombreContacto(chatActual) }}</h3>
+          </div>
+
+          <!-- MENSAJES -->
+          <div class="mensajes-container">
+            <div *ngIf="mensajes.length === 0" class="no-mensajes">
+              <p>No hay mensajes aún</p>
+            </div>
+
+            <div *ngFor="let mensaje of mensajes"
+                 class="mensaje"
+                 [class.mensaje-propio]="esMensajePropio(mensaje)"
+                 [class.mensaje-otro]="!esMensajePropio(mensaje)">
+
+              <div class="mensaje-bubble">
+                <p class="mensaje-texto">{{ mensaje.contenido }}</p>
+                <span class="mensaje-hora">{{ formatearHora(mensaje.fecha_envio) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- INPUT -->
+          <div class="mensaje-input-container">
+            <form (submit)="enviarMensaje(); $event.preventDefault()" class="mensaje-form">
+              <input
+                type="text"
+                [(ngModel)]="nuevoMensaje"
+                name="nuevoMensaje"
+                placeholder="Escribe tu mensaje..."
+                class="mensaje-input">
+              <button
+                type="submit"
+                class="btn-enviar"
+                [disabled]="!nuevoMensaje.trim()">
+                Enviar
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

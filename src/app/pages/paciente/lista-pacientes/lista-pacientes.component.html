@@ -1,0 +1,92 @@
+<div class="lista-pacientes-container">
+
+  <div class="main-content">
+
+    <header class="page-header">
+      <button class="btn-volver" (click)="navegarAHome()">← Volver</button>
+      <div class="header-left">
+        <h1>Mis Pacientes</h1>
+        <p>Gestiona la información de tus pacientes</p>
+      </div>
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuDoctor">
+          <button class="usuario-btn" (click)="toggleMenuDoctor()">
+            <img src="https://via.placeholder.com/40" alt="Doctor" class="usuario-avatar">
+            <span>Dr. Usuario</span>
+            <i class="icon-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuDoctor">
+            <button class="dropdown-item" (click)="cerrarSesion()">Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS -->
+    <section class="filtros-section">
+      <div class="filtro-group search-group">
+        <label>Buscar:</label>
+        <input
+          type="text"
+          [(ngModel)]="filtros.busqueda"
+          (input)="aplicarFiltros()"
+          placeholder="Nombre o email..."
+          class="filtro-input">
+      </div>
+
+      <div class="filtro-group">
+        <label>Ordenar por:</label>
+        <select [(ngModel)]="filtros.ordenar" (change)="aplicarFiltros()" class="filtro-select">
+          <option value="nombre">Nombre</option>
+          <option value="fecha_registro">Fecha de registro</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="loading">Cargando pacientes...</div>
+
+    <!-- LISTA DE PACIENTES -->
+    <section *ngIf="!loading" class="pacientes-grid">
+
+      <div *ngIf="pacientesFiltrados.length === 0" class="no-pacientes">
+        <p>No se encontraron pacientes</p>
+      </div>
+
+      <div *ngFor="let paciente of pacientesFiltrados" class="paciente-card">
+
+        <img [src]="paciente.avatar_url || 'https://via.placeholder.com/80'"
+             [alt]="paciente.nombre"
+             class="paciente-avatar">
+
+        <div class="paciente-info">
+          <h3 class="paciente-nombre">{{ paciente.nombre }} {{ paciente.apellido }}</h3>
+
+          <div class="paciente-detalles">
+            <div class="detalle-item">
+              <i class="icon-age"></i>
+              <span>{{ calcularEdad(paciente.fecha_nacimiento) }} años</span>
+            </div>
+            <div class="detalle-item">
+              <i class="icon-email"></i>
+              <span>{{ paciente.email }}</span>
+            </div>
+            <div class="detalle-item">
+              <i class="icon-phone"></i>
+              <span>{{ paciente.telefono }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="paciente-acciones">
+          <button class="btn-expediente" (click)="verExpediente(paciente.id)">
+            Ver Expediente
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+</div>

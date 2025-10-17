@@ -1,0 +1,176 @@
+<div class="home-paciente-container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Neudrassil</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item active">
+          <button class="nav-button">
+            <i class="icon-home"></i>
+            <span>Inicio</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAMisSesiones()">
+            <i class="icon-calendar"></i>
+            <span>Mis Sesiones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAMiProgreso()">
+            <i class="icon-chart"></i>
+            <span>Mi Progreso</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAMiDoctor()">
+            <i class="icon-doctor"></i>
+            <span>Mi Doctor</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarANotificaciones()">
+            <i class="icon-bell"></i>
+            <span>Notificaciones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAChat()">
+            <i class="icon-chat"></i>
+            <span>Mensajes</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-content">
+
+    <!-- HEADER -->
+    <header class="main-header">
+      <div class="header-info">
+        <h1>Bienvenido, {{ usuario?.nombre }}</h1>
+        <p class="header-subtitle">{{ obtenerDiaSemana() | titlecase }}, {{ formatearFecha(fechaHoy) }}</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+          <button class="usuario-btn" (click)="toggleMenuUsuario()">
+            <img [src]="usuario?.avatar_url || 'https://via.placeholder.com/40'"
+                 [alt]="usuario?.nombre"
+                 class="usuario-avatar">
+            <span class="usuario-name">{{ usuario?.nombre }}</span>
+            <i class="icon-chevron-down" [class.rotated]="mostrarMenuUsuario"></i>
+          </button>
+
+          <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+            <button class="dropdown-item" (click)="cerrarSesion()">
+              <i class="icon-logout"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ESTADÍSTICAS -->
+    <section class="stats-section">
+      <div class="stat-card completadas">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <h3 class="stat-number">{{ estadisticas.sesionesCompletadas }}</h3>
+          <p class="stat-label">Sesiones Completadas</p>
+        </div>
+      </div>
+
+      <div class="stat-card proximas">
+        <div class="stat-icon">📅</div>
+        <div class="stat-info">
+          <h3 class="stat-number">{{ estadisticas.proximasSesiones }}</h3>
+          <p class="stat-label">Próximas Sesiones</p>
+        </div>
+      </div>
+
+      <div class="stat-card notificaciones">
+        <div class="stat-icon">🔔</div>
+        <div class="stat-info">
+          <h3 class="stat-number">{{ estadisticas.notificacionesPendientes }}</h3>
+          <p class="stat-label">Notificaciones</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCIONES RÁPIDAS -->
+    <section class="acciones-section">
+      <h2 class="section-title">Acciones Rápidas</h2>
+
+      <div class="acciones-grid">
+        <button class="accion-card" (click)="navegarAAgendarCita()">
+          <i class="accion-icon">➕</i>
+          <span class="accion-title">Agendar Cita</span>
+          <span class="accion-desc">Solicitar nueva sesión</span>
+        </button>
+
+        <button class="accion-card" (click)="navegarAMiDoctor()">
+          <i class="accion-icon">👨‍⚕️</i>
+          <span class="accion-title">Mi Doctor</span>
+          <span class="accion-desc">Ver información</span>
+        </button>
+
+        <button class="accion-card" (click)="navegarAChat()">
+          <i class="accion-icon">💬</i>
+          <span class="accion-title">Mensajes</span>
+          <span class="accion-desc">Chatear con mi doctor</span>
+        </button>
+
+        <button class="accion-card alerta">
+          <i class="accion-icon">🚨</i>
+          <span class="accion-title">Alerta Urgente</span>
+          <span class="accion-desc">Contactar inmediatamente</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PRÓXIMAS SESIONES -->
+    <section class="sesiones-section">
+      <h2 class="section-title">Próximas Sesiones</h2>
+
+      <div *ngIf="proximasSesiones.length === 0" class="no-sesiones">
+        <p>No tienes sesiones programadas</p>
+        <button class="btn-primary" (click)="navegarAAgendarCita()">
+          Agendar Cita
+        </button>
+      </div>
+
+      <div class="sesiones-list">
+        <div *ngFor="let sesion of proximasSesiones" class="sesion-card">
+          <div class="sesion-fecha">
+            <span class="fecha-dia">{{ sesion.fecha.getDate() }}</span>
+            <span class="fecha-mes">{{ sesion.fecha.toLocaleDateString('es-ES', { month: 'short' }) }}</span>
+          </div>
+
+          <div class="sesion-info">
+            <h4 class="sesion-tipo">{{ sesion.tipo }}</h4>
+            <p class="sesion-hora">{{ sesion.hora }} - {{ sesion.duracion }}min</p>
+            <p class="sesion-doctor">Dr. {{ sesion.doctor.nombre }} {{ sesion.doctor.apellido }}</p>
+          </div>
+
+          <button class="btn-ver-detalle" (click)="navegarAMisSesiones()">
+            Ver Detalle
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

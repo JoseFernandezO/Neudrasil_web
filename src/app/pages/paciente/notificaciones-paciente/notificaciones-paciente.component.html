@@ -1,0 +1,91 @@
+<div class="notificaciones-container">
+
+  <div class="sidebar">
+    <div class="sidebar-header"><h2>Neudrassil</h2></div>
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item"><button class="nav-button" (click)="navegarAHome()"><i class="icon-home"></i><span>Inicio</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMisSesiones()"><i class="icon-calendar"></i><span>Mis Sesiones</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMiProgreso()"><i class="icon-chart"></i><span>Mi Progreso</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMiDoctor()"><i class="icon-doctor"></i><span>Mi Doctor</span></button></li>
+        <li class="nav-item active"><button class="nav-button"><i class="icon-bell"></i><span>Notificaciones</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAChat()"><i class="icon-chat"></i><span>Mensajes</span></button></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="main-content">
+
+    <header class="page-header">
+      <div class="header-left">
+        <h1>Notificaciones</h1>
+        <p>Mantente al día con tus citas y mensajes</p>
+      </div>
+      <div class="header-actions">
+        <div class="badge-counter" *ngIf="noLeidas > 0">{{ noLeidas }} sin leer</div>
+        <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+          <button class="usuario-btn" (click)="toggleMenuUsuario()">
+            <img src="https://via.placeholder.com/40" alt="Usuario" class="usuario-avatar">
+            <span>Usuario</span>
+            <i class="icon-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+            <button class="dropdown-item" (click)="cerrarSesion()"><i class="icon-logout"></i><span>Cerrar Sesión</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="filtros-section">
+      <div class="filtro-group">
+        <label>Tipo:</label>
+        <select [(ngModel)]="filtros.tipo" (change)="aplicarFiltros()" class="filtro-select">
+          <option value="todas">Todas</option>
+          <option value="cita_cancelada">Citas canceladas</option>
+          <option value="mensaje_doctor">Mensajes</option>
+          <option value="recordatorio">Recordatorios</option>
+        </select>
+      </div>
+      <div class="filtro-group">
+        <label>Estado:</label>
+        <select [(ngModel)]="filtros.leida" (change)="aplicarFiltros()" class="filtro-select">
+          <option value="todas">Todas</option>
+          <option value="no_leidas">Sin leer</option>
+          <option value="leidas">Leídas</option>
+        </select>
+      </div>
+      <button class="btn-limpiar" (click)="limpiarFiltros()">Limpiar</button>
+      <button class="btn-mark-all" (click)="marcarTodasComoLeidas()" *ngIf="noLeidas > 0">Marcar todas leídas</button>
+    </section>
+
+    <section class="notificaciones-lista">
+      <div *ngIf="notificacionesFiltradas.length === 0" class="no-notificaciones">
+        <p>No hay notificaciones</p>
+      </div>
+
+      <div *ngFor="let notif of notificacionesFiltradas" class="notif-card" [class.no-leida]="!notif.leida" [class]="obtenerClaseTipo(notif.tipo)" (click)="marcarComoLeida(notif)">
+
+        <div class="notif-icono">{{ obtenerIconoTipo(notif.tipo) }}</div>
+
+        <div class="notif-contenido">
+          <div class="notif-header">
+            <h3>{{ notif.titulo }}</h3>
+            <span class="notif-tiempo">{{ formatearFecha(notif.fecha_creacion) }}</span>
+          </div>
+          <p class="notif-mensaje">{{ notif.mensaje }}</p>
+          <div class="notif-remitente">
+            <span>De: {{ notif.remitente.nombre }} {{ notif.remitente.apellido }}</span>
+          </div>
+        </div>
+
+        <div class="notif-acciones">
+          <button class="btn-eliminar" (click)="$event.stopPropagation(); eliminarNotificacion(notif)" title="Eliminar">
+            <i class="icon-trash"></i>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>

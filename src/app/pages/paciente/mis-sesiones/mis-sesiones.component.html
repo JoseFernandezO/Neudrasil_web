@@ -1,0 +1,169 @@
+<div class="mis-sesiones-container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Neudrassil</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAHome()">
+            <i class="icon-home"></i>
+            <span>Inicio</span>
+          </button>
+        </li>
+
+        <li class="nav-item active">
+          <button class="nav-button">
+            <i class="icon-calendar"></i>
+            <span>Mis Sesiones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAMiProgreso()">
+            <i class="icon-chart"></i>
+            <span>Mi Progreso</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAMiDoctor()">
+            <i class="icon-doctor"></i>
+            <span>Mi Doctor</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarANotificaciones()">
+            <i class="icon-bell"></i>
+            <span>Notificaciones</span>
+          </button>
+        </li>
+
+        <li class="nav-item">
+          <button class="nav-button" (click)="navegarAChat()">
+            <i class="icon-chat"></i>
+            <span>Mensajes</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="main-content">
+
+    <!-- HEADER -->
+    <header class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">Mis Sesiones</h1>
+        <p class="page-subtitle">Historial completo de tus sesiones</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+          <button class="usuario-btn" (click)="toggleMenuUsuario()">
+            <img src="https://via.placeholder.com/40" alt="Usuario" class="usuario-avatar">
+            <span class="usuario-name">Usuario</span>
+            <i class="icon-chevron-down" [class.rotated]="mostrarMenuUsuario"></i>
+          </button>
+
+          <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+            <button class="dropdown-item" (click)="cerrarSesion()">
+              <i class="icon-logout"></i>
+              <span>Cerrar Sesión</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS -->
+    <section class="filtros-section">
+      <div class="filtros-container">
+
+        <div class="filtro-group">
+          <label>Estado:</label>
+          <select [(ngModel)]="filtros.estado" (change)="aplicarFiltros()" class="filtro-select">
+            <option value="todas">Todas</option>
+            <option value="programada">Programadas</option>
+            <option value="completada">Completadas</option>
+            <option value="cancelada">Canceladas</option>
+          </select>
+        </div>
+
+        <div class="filtro-group search-group">
+          <label>Buscar:</label>
+          <input
+            type="text"
+            [(ngModel)]="filtros.busqueda"
+            (input)="aplicarFiltros()"
+            placeholder="Doctor o diagnóstico..."
+            class="filtro-input">
+        </div>
+
+        <button class="btn-limpiar" (click)="limpiarFiltros()">
+          <i class="icon-refresh"></i>
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- LISTA DE SESIONES -->
+    <section class="sesiones-lista">
+
+      <div *ngIf="sesionesFiltradas.length === 0" class="no-sesiones">
+        <i class="icon-calendar-empty"></i>
+        <h3>No hay sesiones</h3>
+        <p>No se encontraron sesiones que coincidan con los filtros</p>
+      </div>
+
+      <div *ngFor="let sesion of sesionesFiltradas" class="sesion-card" [class]="obtenerClaseEstado(sesion.estado)">
+
+        <!-- Fecha -->
+        <div class="sesion-fecha">
+          <span class="fecha-dia">{{ sesion.fecha.getDate() }}</span>
+          <span class="fecha-mes">{{ sesion.fecha.toLocaleDateString('es-ES', { month: 'short' }) }}</span>
+          <span class="fecha-anio">{{ sesion.fecha.getFullYear() }}</span>
+        </div>
+
+        <!-- Información -->
+        <div class="sesion-info">
+          <div class="sesion-header">
+            <h3 class="sesion-tipo">{{ sesion.tipo }}</h3>
+            <span class="badge-estado" [class]="obtenerClaseEstado(sesion.estado)">
+              {{ obtenerTextoEstado(sesion.estado) }}
+            </span>
+          </div>
+
+          <p class="sesion-doctor">
+            <i class="icon-doctor"></i>
+            Dr. {{ sesion.doctor.nombre }} {{ sesion.doctor.apellido }}
+          </p>
+
+          <p class="sesion-hora">
+            <i class="icon-clock"></i>
+            {{ sesion.hora }} - {{ sesion.duracion }} minutos
+          </p>
+
+          <p class="sesion-diagnostico">
+            <strong>Diagnóstico:</strong> {{ sesion.diagnostico }}
+          </p>
+
+          <p *ngIf="sesion.notas" class="sesion-notas">
+            <strong>Notas:</strong> {{ sesion.notas }}
+          </p>
+
+          <p *ngIf="sesion.motivo_cancelacion" class="sesion-cancelacion">
+            <strong>Motivo de cancelación:</strong> {{ sesion.motivo_cancelacion }}
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>

@@ -1,0 +1,111 @@
+<div class="mi-doctor-container">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header"><h2>Neudrassil</h2></div>
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item"><button class="nav-button" (click)="navegarAHome()"><i class="icon-home"></i><span>Inicio</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMisSesiones()"><i class="icon-calendar"></i><span>Mis Sesiones</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAMiProgreso()"><i class="icon-chart"></i><span>Mi Progreso</span></button></li>
+        <li class="nav-item active"><button class="nav-button"><i class="icon-doctor"></i><span>Mi Doctor</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarANotificaciones()"><i class="icon-bell"></i><span>Notificaciones</span></button></li>
+        <li class="nav-item"><button class="nav-button" (click)="navegarAChat()"><i class="icon-chat"></i><span>Mensajes</span></button></li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <header class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">Mi Doctor</h1>
+        <p class="page-subtitle">Información de tu profesional asignado</p>
+      </div>
+      <div class="header-actions">
+        <div class="usuario-dropdown" [class.open]="mostrarMenuUsuario">
+          <button class="usuario-btn" (click)="toggleMenuUsuario()">
+            <img src="https://via.placeholder.com/40" alt="Usuario" class="usuario-avatar">
+            <span class="usuario-name">Usuario</span>
+            <i class="icon-chevron-down"></i>
+          </button>
+          <div class="dropdown-menu" *ngIf="mostrarMenuUsuario">
+            <button class="dropdown-item" (click)="cerrarSesion()"><i class="icon-logout"></i><span>Cerrar Sesión</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- LOADING -->
+    <div *ngIf="loading" class="loading">Cargando información...</div>
+
+    <!-- NO DOCTOR ASIGNADO -->
+    <div *ngIf="!loading && !doctor" class="no-doctor">
+      <h3>No tienes doctor asignado</h3>
+      <p>Por favor contacta con la administración</p>
+    </div>
+
+    <!-- INFO DEL DOCTOR -->
+    <div *ngIf="!loading && doctor" class="doctor-info">
+
+      <!-- PERFIL -->
+      <div class="perfil-card">
+        <img [src]="doctor.avatar_url || 'https://via.placeholder.com/150'" [alt]="doctor.nombre" class="doctor-foto">
+        <h2 class="doctor-nombre">Dr. {{ doctor.nombre }} {{ doctor.apellido }}</h2>
+        <p class="doctor-especialidad">{{ doctor.especialidad }}</p>
+        <p class="doctor-cedula">Cédula: {{ doctor.cedula_profesional }}</p>
+        <div class="acciones-rapidas">
+          <button class="btn-mensaje" (click)="enviarMensaje()">
+            <i class="icon-chat"></i>
+            Enviar Mensaje
+          </button>
+          <button class="btn-agendar" (click)="agendarCita()">
+            <i class="icon-calendar"></i>
+            Agendar Cita
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTACTO -->
+      <div class="info-card">
+        <h3>Información de Contacto</h3>
+        <div class="info-item">
+          <i class="icon-email"></i>
+          <div>
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ doctor.email }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <i class="icon-phone"></i>
+          <div>
+            <span class="info-label">Teléfono</span>
+            <span class="info-value">{{ doctor.telefono }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HORARIOS -->
+      <div class="info-card">
+        <h3>Horarios de Atención</h3>
+        <div class="horarios-lista">
+          <div *ngFor="let horario of horarioAtencion" class="horario-item">
+            <span class="horario-dia">{{ horario.dia }}</span>
+            <span class="horario-horas">{{ horario.horario }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESPECIALIDADES -->
+      <div class="info-card">
+        <h3>Áreas de Especialización</h3>
+        <div class="especialidades-lista">
+          <span *ngFor="let esp of especialidades" class="especialidad-tag">{{ esp }}</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
