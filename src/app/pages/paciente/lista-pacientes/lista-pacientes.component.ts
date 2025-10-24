@@ -60,13 +60,13 @@ export class ListaPacientesComponent implements OnInit {
 
       this.pacientes = data.map(p => ({
         id: p.id,
-        email: p.profiles.email,
-        nombre: p.profiles.nombre,
-        apellido: p.profiles.apellido,
-        telefono: p.profiles.telefono,
+        email: p.profiles[0].email,      // Agrega [0]
+        nombre: p.profiles[0].nombre,
+        apellido: p.profiles[0].apellido,
+        telefono: p.profiles[0].telefono,
         tipo: 'paciente',
-        avatar_url: p.profiles.avatar_url,
-        fecha_registro: new Date(p.profiles.fecha_registro),
+        avatar_url: p.profiles[0].avatar_url,
+        fecha_registro: new Date(p.profiles[0].fecha_registro),
         activo: true,
         fecha_nacimiento: new Date(p.fecha_nacimiento),
         direccion: p.direccion

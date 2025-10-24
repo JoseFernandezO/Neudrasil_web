@@ -39,4 +39,10 @@ export class HeaderComponent {
       year: 'numeric'
     });
   }
+
+  // ✅ NUEVO: Método para obtener especialidad de forma segura
+  obtenerEspecialidad(): string {
+    const user = this.usuario as any;
+    return user?.especialidad || 'Profesional de la Salud';
+  }
 }

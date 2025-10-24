@@ -27,17 +27,33 @@ interface AlertaPayload {
 }
 
 serve(async (req) => {
+  // CORS
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', {
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'POST',
+        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+      },
+    });
+  }
+
+  let alertaId: string | null = null;
+
   try {
     const payload: AlertaPayload = await req.json();
 
-    // Validar que es un INSERT en la tabla alertas
+    // Validaciones...
     if (payload.type !== 'INSERT' || payload.table !== 'alertas') {
       return new Response(
         JSON.stringify({ error: 'Evento no válido' }),
-        { status: 400 }
+        {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' }
+        }
       );
     }
-
+    alertaId = payload.record.id;
     const alerta = payload.record;
 
     // Obtener información completa del paciente

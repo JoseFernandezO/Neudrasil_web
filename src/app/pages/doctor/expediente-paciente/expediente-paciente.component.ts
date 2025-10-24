@@ -12,8 +12,8 @@ import { Paciente } from '../../../core/models/usuario.model';
   selector: 'app-expediente',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './expediente.component.html',
-  styleUrls: ['./expediente.component.css']
+  templateUrl: './expediente-paciente.component.html',
+  styleUrls: ['./expediente-paciente.component.css']
 })
 export class ExpedienteComponent implements OnInit {
   pacienteId: string = '';
@@ -70,12 +70,12 @@ export class ExpedienteComponent implements OnInit {
       if (pacienteData) {
         this.paciente = {
           id: pacienteData.id,
-          email: pacienteData.profiles.email,
-          nombre: pacienteData.profiles.nombre,
-          apellido: pacienteData.profiles.apellido,
-          telefono: pacienteData.profiles.telefono,
+          email: pacienteData.profiles[0].email,      // Agrega [0]
+          nombre: pacienteData.profiles[0].nombre,
+          apellido: pacienteData.profiles[0].apellido,
+          telefono: pacienteData.profiles[0].telefono,
           tipo: 'paciente',
-          avatar_url: pacienteData.profiles.avatar_url,
+          avatar_url: pacienteData.profiles[0].avatar_url,
           fecha_registro: new Date(),
           activo: true,
           fecha_nacimiento: new Date(pacienteData.fecha_nacimiento),

@@ -47,45 +47,71 @@ export class MiDoctorComponent implements OnInit {
     if (!usuario) return;
 
     try {
-      // Obtener datos del paciente con su doctor asignado
-      const { data, error } = await this.supabase.from('pacientes')
-        .select(`
-          doctor_asignado_id,
-          doctor:doctors!pacientes_doctor_asignado_id_fkey(
-            id,
-            especialidad,
-            cedula_profesional,
-            años_experiencia,
-            profiles!doctors_id_fkey(
-              nombre,
-              apellido,
-              email,
-              telefono,
-              avatar_url
-            )
-          )
-        `)
+      // Primero obtener el doctor_asignado_id
+      const { data: pacienteData, error: pacienteError } = await this.supabase
+        .from('pacientes')
+        .select('doctor_asignado_id')
         .eq('id', usuario.id)
         .single();
 
-      if (error) throw error;
-
-      if (data?.doctor) {
-        this.doctor = {
-          id: data.doctor.id,
-          email: data.doctor.profiles.email,
-          nombre: data.doctor.profiles.nombre,
-          apellido: data.doctor.profiles.apellido,
-          telefono: data.doctor.profiles.telefono,
-          tipo: 'doctor',
-          avatar_url: data.doctor.profiles.avatar_url,
-          fecha_registro: new Date(),
-          activo: true,
-          especialidad: data.doctor.especialidad,
-          cedula_profesional: data.doctor.cedula_profesional,
-          años_experiencia: data.doctor.años_experiencia || 0
-        };
+      if (pacienteError || !pacienteData?.doctor_asignado_id) {
+        console.error('Error obteniendo paciente:', pacienteError);
+        this.loading = false;
+        return;
       }
+
+      // ✅ CORREGIDO: Consulta sin años_experiencia
+      const { data: doctorData, error: doctorError } = await this.supabase
+        .from('doctors')
+        .select(`
+          id,
+          especialidad,
+          cedula_profesional,
+          profiles!inner(
+            nombre,
+            apellido,
+            email,
+            telefono,
+            avatar_url
+          )
+        `)
+        .eq('id', pacienteData.doctor_asignado_id)
+        .single();
+
+      if (doctorError || !doctorData) {
+        console.error('Error obteniendo doctor:', doctorError);
+        this.loading = false;
+        return;
+      }
+
+      console.log('Datos del doctor obtenidos:', doctorData);
+
+      // ✅ Parsear los datos - profiles siempre viene como array con inner join
+      const profiles = doctorData.profiles as any;
+      const profile = Array.isArray(profiles) ? profiles[0] : profiles;
+
+      if (!profile) {
+        console.error('No se encontró el perfil del doctor');
+        this.loading = false;
+        return;
+      }
+
+      // ✅ Crear el objeto Doctor
+      this.doctor = {
+        id: doctorData.id,
+        email: profile.email,
+        nombre: profile.nombre,
+        apellido: profile.apellido,
+        telefono: profile.telefono,
+        tipo: 'doctor',
+        avatar_url: profile.avatar_url,
+        fecha_registro: new Date(),
+        activo: true,
+        especialidad: doctorData.especialidad,
+        cedula_profesional: doctorData.cedula_profesional,
+        años_experiencia: 0 // Campo opcional - valor por defecto
+      };
+
     } catch (error) {
       console.error('Error cargando datos del doctor:', error);
     } finally {

@@ -1,7 +1,9 @@
 <header class="main-header">
   <div class="header-info">
     <h1>Bienvenido, {{ usuario?.nombre }} {{ usuario?.apellido }}</h1>
-    <p class="header-subtitle" *ngIf="usuario?.tipo === 'doctor'">{{ usuario?.especialidad || 'Profesional de la Salud' }}</p>
+    <p class="header-subtitle" *ngIf="usuario?.tipo === 'doctor'">
+      {{ obtenerEspecialidad() }}
+    </p>
     <p class="header-subtitle" *ngIf="usuario?.tipo === 'paciente'">Paciente</p>
     <p class="header-date">{{ obtenerDiaSemana() | titlecase }}, {{ obtenerFechaHeader() }}</p>
   </div>

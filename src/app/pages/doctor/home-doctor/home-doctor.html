@@ -53,8 +53,8 @@
     <!-- 2.1 HEADER PRINCIPAL -->
     <header class="main-header">
       <div class="header-info">
-        <h1>Bienvenido, {{ doctorActual.nombre }} {{ doctorActual.apellido }}</h1>
-        <p class="header-subtitle">{{ doctorActual.especialidad }}</p>
+        <h1>Bienvenido, {{ doctorActual?.nombre || '' }} {{ doctorActual?.apellido || '' }}</h1>
+        <p class="header-subtitle">{{ doctorActual?.especialidad || 'Profesional de la Salud' }}</p>
         <p class="header-date">{{ obtenerDiaSemana() | titlecase }}, {{ obtenerFechaHeader() }}</p>
       </div>
 
@@ -70,8 +70,11 @@
           <button
             class="doctor-profile-btn"
             (click)="toggleMenuDoctor()">
-            <img [src]="doctorActual.avatar" [alt]="doctorActual.nombre" class="doctor-avatar">
-            <span class="doctor-name">{{ doctorActual.nombre }}</span>
+            <img
+              [src]="doctorActual?.avatar_url || 'https://via.placeholder.com/50x50/4CAF50/white?text=CM'"
+              [alt]="doctorActual?.nombre || 'Doctor'"
+              class="doctor-avatar">
+            <span class="doctor-name">{{ doctorActual?.nombre || 'Usuario' }}</span>
             <i class="icon-chevron-down" [class.rotated]="mostrarMenuDoctor"></i>
           </button>
 

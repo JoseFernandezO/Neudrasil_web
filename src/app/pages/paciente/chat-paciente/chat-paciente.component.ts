@@ -58,7 +58,7 @@ export class ChatPacienteComponent implements OnInit, OnDestroy {
       // Obtener o crear chat
       const chat = await this.chatService.getOrCreateChat(
         usuario.id,
-        this.doctorId,
+        this.doctorId!,
         'doctor_paciente'
       );
 

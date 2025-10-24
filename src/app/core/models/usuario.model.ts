@@ -16,7 +16,7 @@ export interface Doctor extends Usuario {
   tipo: 'doctor';
   especialidad: string;
   cedula_profesional: string;
-  años_experiencia: number;
+  años_experiencia?: number;
 }
 
 export interface Paciente extends Usuario {

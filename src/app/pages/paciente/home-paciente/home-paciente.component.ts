@@ -6,11 +6,12 @@ import { SesionesService } from '../../../core/services/sesiones.service';
 import { NotificacionesService } from '../../../core/services/notificaciones.service';
 import { SesionConRelaciones } from '../../../core/models/sesion.model';
 import { Usuario } from '../../../core/models/usuario.model';
+import { BotonAlertaComponent } from '../../../shared/components/boton-alerta/boton-alerta.component';
 
 @Component({
   selector: 'app-home-paciente',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, BotonAlertaComponent],
   templateUrl: './home-paciente.component.html',
   styleUrls: ['./home-paciente.component.css']
 })
@@ -27,6 +28,7 @@ export class HomePacienteComponent implements OnInit {
   };
 
   fechaHoy = new Date();
+  loading = true;
 
   constructor(
     private authService: AuthService,
@@ -39,6 +41,8 @@ export class HomePacienteComponent implements OnInit {
     this.usuario = this.authService.getCurrentUser();
     if (this.usuario) {
       await this.cargarDatos();
+    } else {
+      this.router.navigate(['/login']);
     }
   }
 
@@ -59,6 +63,9 @@ export class HomePacienteComponent implements OnInit {
         'paciente'
       );
 
+      // Cargar notificaciones
+      await this.notificacionesService.loadNotificaciones(this.usuario.id);
+
       this.estadisticas = {
         sesionesCompletadas: resumen.completadas,
         proximasSesiones: resumen.programadas,
@@ -66,6 +73,8 @@ export class HomePacienteComponent implements OnInit {
       };
     } catch (error) {
       console.error('Error cargando datos:', error);
+    } finally {
+      this.loading = false;
     }
   }
 
@@ -100,7 +109,9 @@ export class HomePacienteComponent implements OnInit {
   }
 
   cerrarSesion() {
-    this.authService.logout();
+    if (confirm('¿Estás seguro que deseas cerrar sesión?')) {
+      this.authService.logout();
+    }
   }
 
   // Formateo
